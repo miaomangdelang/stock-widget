@@ -6,6 +6,14 @@ dist/
 src-tauri/target/
 src-tauri/gen/
 
+# Tauri build artifacts
+src-tauri/Cargo.lock.bak
+
+# Env
+.env
+.env.*
+!.env.example
+
 # TypeScript cache
 *.tsbuildinfo
 
