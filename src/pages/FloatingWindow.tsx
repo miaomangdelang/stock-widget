@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from "react";
-import { api, WatchItem } from "../api";
+import { api, Quote, WatchItem } from "../api";
 
 function isClosed(q: any) {
   if (!q || !q.quote_time) return false;
@@ -50,8 +50,18 @@ function marketOpenAt(m: Market, t: Date): boolean {
   }
   return false;
 }
-function isAnyMarketOpen(t: Date): boolean {
-  return (Object.keys(TRADING_WINDOWS) as Market[]).some((m) => marketOpenAt(m, t));
+function isAnyWatchedMarketOpen(items: WatchItem[], t: Date): boolean {
+  const markets = new Set<Market>();
+  for (const item of items) {
+    if (item.market in TRADING_WINDOWS) {
+      markets.add(item.market as Market);
+    }
+  }
+  return Array.from(markets).some((m) => marketOpenAt(m, t));
+}
+
+function isFreshQuote(q: Quote): boolean {
+  return q.status === "fresh" && typeof q.price === "number" && Number.isFinite(q.price);
 }
 
 export default function FloatingWindow() {
@@ -72,14 +82,23 @@ export default function FloatingWindow() {
       setItems(list);
       // 闭市时段跳过拉取:定时器调到了也不调后端,只在 footer 显示「非开盘」。
       // force=true 路径仍然能拉(强制刷新按钮 / F5)。
-      if (!isAnyMarketOpen(new Date())) {
+      // 必须只检查实际自选股所属市场,避免港股/美股开盘误触发 A 股午休刷新。
+      if (list.length > 0 && !isAnyWatchedMarketOpen(list, new Date())) {
         return;
       }
       const qs = await api.fetchQuotes();
-      const m = new Map();
+      const m = new Map<string, Quote>();
       qs.forEach((q) => m.set(q.market + ":" + q.symbol, q));
       setQuotes(m);
-      setLastFetchedAt(new Date());
+      // 只有真实的、带有效价格的实时行情才更新 updated。
+      // 闭市/网络失败时返回的缓存或错误占位不会把时间伪装成刚刚更新。
+      const live = qs
+        .filter(isFreshQuote)
+        .map((q) => new Date(q.fetched_at))
+        .filter((d) => !Number.isNaN(d.getTime()));
+      if (live.length > 0) {
+        setLastFetchedAt(new Date(Math.max(...live.map((d) => d.getTime()))));
+      }
     } catch (e: any) {
       console.error("load error", e);
     }
@@ -135,10 +154,16 @@ export default function FloatingWindow() {
   const forceRefresh = async () => {
     try {
       const qs = await api.fetchQuotes(true);
-      const m = new Map<string, any>();
+      const m = new Map<string, Quote>();
       qs.forEach((q) => m.set(q.market + ":" + q.symbol, q));
       setQuotes(m);
-      setLastFetchedAt(new Date());
+      const live = qs
+        .filter(isFreshQuote)
+        .map((q) => new Date(q.fetched_at))
+        .filter((d) => !Number.isNaN(d.getTime()));
+      if (live.length > 0) {
+        setLastFetchedAt(new Date(Math.max(...live.map((d) => d.getTime()))));
+      }
     } catch (e) { console.error("force refresh failed", e); }
   };
 

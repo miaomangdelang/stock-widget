@@ -243,12 +243,9 @@ async fn fetch_quotes_with_retry(
     for attempt in 0..retries {
         match provider.fetch_quotes(&instruments).await {
             Ok(quotes) => {
-                for q in &quotes {
-                    if let Ok(payload) = serde_json::to_string(q) {
-                        let _ = state.db.quote_cache_put(q.market.as_str(), &q.symbol, &payload);
-                    }
-                }
-                return Ok(quotes);
+                // 行情源有时会返回 HTTP 200,但某只股票解析失败。
+                // 不能把这种 price=null 的结果写入缓存,否则下一轮会把正常价格覆盖成空。
+                return Ok(merge_live_quotes_with_cache(state, &instruments, quotes));
             }
             Err(e) => {
                 last_err = Some(e);
@@ -262,6 +259,49 @@ async fn fetch_quotes_with_retry(
     // 拉取失败:回退到缓存里上一次成功的数据,而不是返回 Err 让前端丢失显示
     eprintln!("[fetch_quotes] provider failed after {} retries: {:?}, falling back to cache", retries, last_err);
     Ok(fallback_or_empty(state, &instruments, "<error>", QuoteStatus::Error))
+}
+
+fn is_valid_live_quote(q: &Quote) -> bool {
+    q.status == QuoteStatus::Fresh
+        && q.price.map(|price| price.is_finite()).unwrap_or(false)
+}
+
+/// 合并行情源返回结果和上一次有效缓存:
+/// - 有效实时行情:返回并写入缓存
+/// - 单只股票解析失败:保留该股票上一次有效缓存
+/// - 从未成功过:才返回空占位
+fn merge_live_quotes_with_cache(
+    state: &AppState,
+    instruments: &[Instrument],
+    quotes: Vec<Quote>,
+) -> Vec<Quote> {
+    let mut by_key: std::collections::HashMap<String, Quote> = quotes
+        .into_iter()
+        .map(|q| (q.market.as_str().to_string() + ":" + &q.symbol, q))
+        .collect();
+    let mut out = Vec::with_capacity(instruments.len());
+
+    for inst in instruments {
+        let key = inst.key();
+        if let Some(q) = by_key.remove(&key) {
+            if is_valid_live_quote(&q) {
+                if let Ok(payload) = serde_json::to_string(&q) {
+                    let _ = state.db.quote_cache_put(q.market.as_str(), &q.symbol, &payload);
+                }
+                out.push(q);
+                continue;
+            }
+        }
+
+        if let Ok(Some(mut cached)) = state.db.quote_cache_get(inst.market.as_str(), &inst.symbol) {
+            cached.status = QuoteStatus::Error;
+            cached.source = "<cache>".to_string();
+            out.push(cached);
+        } else {
+            out.push(Quote::error(inst, "<error>", QuoteStatus::Error));
+        }
+    }
+    out
 }
 
 /// 兑底逻辑:每个 instrument 先尝试从 quotes_cache 读最后一次成功的数据;
