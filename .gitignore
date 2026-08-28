@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+src-tauri/target/
+src-tauri/gen/
+
+# TypeScript cache
+*.tsbuildinfo
+
+# Logs
+*.log
+stdout.log
+stderr.log
+
+# Local database
+*.db
+*.db-journal
+
+# Temp / debug scripts
+check*.cjs
+verify_stale.cjs
+raw_tencent.txt
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Editor
+.vscode/
+.idea/
+

@@ -1,0 +1,179 @@
+* { box-sizing: border-box; }
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* ========== 悬浮窗 ========== */
+.float-window {
+  width: 100vw;
+  height: 100vh;
+  background: var(--panel-bg, rgba(20, 20, 24, 0.85));
+  color: #f2f2f2;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+.float-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 10px;
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 12px;
+  color: #aaa;
+}
+.float-actions button {
+  background: transparent;
+  border: none;
+  color: #ccc;
+  cursor: pointer;
+  font-size: 14px;
+  -webkit-app-region: no-drag;
+}
+.float-actions button.close-btn:hover {
+  background: #c42b1c;
+  color: #fff;
+}
+.float-actions button.pin-btn.active {
+  background: rgba(255, 200, 80, 0.25);
+  color: #ffcc66;
+}
+.float-actions button.pin-btn.active:hover {
+  background: rgba(255, 200, 80, 0.4);
+}
+.quote-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 0;
+  -webkit-app-region: no-drag;
+}
+.quote-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 8px;
+  padding: 6px 10px;
+  font-variant-numeric: tabular-nums;
+}
+.quote-row .name { color: #eee; }
+.quote-row .price { font-weight: 600; }
+.quote-row .pct { min-width: 64px; text-align: right; }
+.quote-row.up .price, .quote-row.up .pct { color: #ff5c5c; }
+.quote-row.down .price, .quote-row.down .pct { color: #46cc6d; }
+.quote-row.error .price, .quote-row.error .pct { color: #888; }
+.quote-row .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.float-footer {
+  padding: 4px 10px;
+  font-size: 11px;
+  color: #777;
+  text-align: right;
+  -webkit-app-region: no-drag;
+}
+
+.force-btn {
+  display: block;
+  width: calc(100% - 16px);
+  margin: 4px 8px;
+  padding: 4px 8px;
+  background: rgba(255, 200, 80, 0.18);
+  color: #ffcc66;
+  border: 1px solid rgba(255, 200, 80, 0.35);
+  border-radius: 4px;
+  font-size: 11px;
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+}
+.force-btn:hover {
+  background: rgba(255, 200, 80, 0.3);
+}
+.quote-row.closed .price,
+.quote-row.closed .pct { color: #888; }
+
+.empty { color: #888; text-align: center; padding: 12px 0; }
+.closed-tag {
+  margin-left: 6px;
+  font-size: 10px;
+  color: #888;
+  border: 1px solid #555;
+  padding: 0 4px;
+  border-radius: 4px;
+}
+
+/* ========== 设置窗口 ========== */
+.settings-window {
+  padding: 16px;
+  height: 100vh;
+  overflow-y: auto;
+  background: #f5f5f7;
+  color: #222;
+}
+.settings-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.settings-header h1 { font-size: 18px; margin: 0; }
+.card {
+  background: #fff;
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-top: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+.card h2 { font-size: 14px; margin: 0 0 8px 0; color: #333; }
+.form-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+.form-row input[type="text"],
+.form-row input[type="number"],
+.form-row select {
+  padding: 6px 8px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font: inherit;
+}
+button {
+  padding: 6px 12px;
+  border: 1px solid #ccc;
+  background: #fff;
+  border-radius: 6px;
+  cursor: pointer;
+  font: inherit;
+}
+button:hover { background: #f0f0f0; }
+.watch-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.watch-table th, .watch-table td {
+  text-align: left;
+  padding: 6px 4px;
+  border-bottom: 1px solid #eee;
+}
+.settings-footer {
+  margin-top: 12px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+}
+.msg { color: #0a7; }
+.hint { color: #888; font-size: 12px; }
+.test-result { background: #f6f8fa; color: #555; font-size: 12px; padding: 4px 8px; }
+.settings-footer button {
+  background: #0066ff;
+  color: #fff;
+  border: none;
+}

@@ -1,0 +1,38 @@
+[package]
+name = "stock-widget"
+version = "0.1.0"
+description = "Windows desktop stock quote floating widget"
+authors = ["you"]
+edition = "2021"
+
+[lib]
+name = "stock_widget_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.0.0", features = [] }
+
+[dependencies]
+tauri = { version = "2.0.0", features = ["tray-icon", "image-png", "custom-protocol"] }
+tauri-plugin-sql = { version = "2.0.0", features = ["sqlite"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+reqwest = { version = "0.12", features = ["rustls-tls", "gzip"] }
+encoding_rs = "0.8"
+thiserror = "1"
+chrono = "0.4"
+parking_lot = "0.12"
+tauri-plugin-autostart = "2.0.0"
+tauri-plugin-positioner = "2.0.0"
+tauri-plugin-window-state = "2.0.0"
+anyhow = "1"
+async-trait = "0.1"
+rusqlite = { version = "0.31", features = ["bundled"] }
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true
