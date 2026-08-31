@@ -108,6 +108,7 @@ struct Quote {
     symbol: String,
     name: Option<String>,
     price: Option<f64>,
+    price_text: Option<String>,
     change: Option<f64>,
     change_pct: Option<f64>,
     prev_close: Option<f64>,

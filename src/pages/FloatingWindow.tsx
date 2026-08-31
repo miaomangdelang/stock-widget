@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from "react";
-import { api, Quote, WatchItem } from "../api";
+import { api, formatQuotePrice, Quote, WatchItem } from "../api";
 
 function isClosed(q: any) {
   if (!q || !q.quote_time) return false;
@@ -66,7 +66,7 @@ function isFreshQuote(q: Quote): boolean {
 
 export default function FloatingWindow() {
   const [items, setItems] = useState<WatchItem[]>([]);
-  const [quotes, setQuotes] = useState<Map<string, any>>(new Map());
+  const [quotes, setQuotes] = useState<Map<string, Quote>>(new Map());
   const [refreshSec, setRefreshSec] = useState<number>(30);
   const [opacity, setOpacity] = useState<number>(0.85);
   const [source, setSource] = useState<string>("tencent");
@@ -213,7 +213,7 @@ export default function FloatingWindow() {
           else if (pct > 0) cls += " up";
           else if (pct < 0) cls += " down";
           const name = (w.display_name || (q && q.name) || w.symbol);
-          const price = q && q.price != null ? q.price.toFixed(2) : "--";
+          const price = formatQuotePrice(q);
           const pctStr = q && q.change_pct != null ? (q.change_pct >= 0 ? "+" : "") + q.change_pct.toFixed(2) + "%" : "--";
           const closed = isClosed(q);
           return (

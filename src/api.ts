@@ -23,6 +23,8 @@ export interface Quote {
   symbol: string;
   name?: string | null;
   price?: number | null;
+  /** 行情源返回的原始价格文本，展示时不能用固定小数位重新格式化。 */
+  price_text?: string | null;
   change?: number | null;
   change_pct?: number | null;
   prev_close?: number | null;
@@ -52,3 +54,21 @@ export const api = {
   toggleAlwaysOnTop: () => invoke<boolean>("toggle_always_on_top"),
   closeWindow: () => invoke<void>("close_window"),
 };
+
+/**
+ * 保留行情源给出的价格精度（包括小数位和尾随零）。
+ * 旧缓存没有 price_text 时，退回到数值的最短字符串表示。
+ */
+export function formatQuotePrice(
+  quote: Pick<Quote, "price" | "price_text"> | null | undefined,
+  placeholder = "--",
+): string {
+  const priceText = quote?.price_text;
+  if (priceText != null && priceText.length > 0) {
+    return priceText;
+  }
+  const price = quote?.price;
+  return price != null && Number.isFinite(price)
+    ? String(price)
+    : placeholder;
+}

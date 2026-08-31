@@ -35,7 +35,8 @@ impl SinaProvider {
         let name = parts.get(0)?.to_string();
         let _open: f64 = parts.get(1)?.parse().ok()?;
         let prev_close: f64 = parts.get(2)?.parse().ok()?;
-        let price: f64 = parts.get(3)?.parse().ok()?;
+        let price_text = parts.get(3)?.trim().to_string();
+        let price: f64 = price_text.parse().ok()?;
         let date = parts.get(30).cloned().unwrap_or_default();
         let time = parts.get(31).cloned().unwrap_or_default();
         let quote_time = if !date.is_empty() {
@@ -61,6 +62,7 @@ impl SinaProvider {
             symbol: inst.symbol.clone(),
             name: if name.is_empty() { None } else { Some(name) },
             price: Some(price),
+            price_text: Some(price_text),
             change: Some(change),
             change_pct: Some(change_pct),
             prev_close: Some(prev_close),
@@ -70,6 +72,33 @@ impl SinaProvider {
             source: "sina".into(),
             status: QuoteStatus::Fresh,
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn preserves_source_price_precision() {
+        let mut fields = vec![""; 32];
+        fields[0] = "标普500ETF";
+        fields[1] = "580.000";
+        fields[2] = "579.900";
+        fields[3] = "580.123";
+        fields[30] = "2026-08-31";
+        fields[31] = "10:00:00";
+        let line = format!("var hq_str_gb_spy=\"{}\";", fields.join(","));
+        let instrument = Instrument {
+            market: Market::US,
+            symbol: "SPY".into(),
+            display_name: None,
+        };
+
+        let quote = SinaProvider::parse_line(&line, &instrument).expect("quote parses");
+
+        assert_eq!(quote.price, Some(580.123));
+        assert_eq!(quote.price_text.as_deref(), Some("580.123"));
     }
 }
 

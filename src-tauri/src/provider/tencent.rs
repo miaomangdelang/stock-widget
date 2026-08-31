@@ -33,7 +33,8 @@ impl TencentProvider {
         }
         let name = parts.get(1)?.to_string();
         let symbol_code = parts.get(2)?.to_string();
-        let price: f64 = parts.get(3)?.parse().ok()?;
+        let price_text = parts.get(3)?.trim().to_string();
+        let price: f64 = price_text.parse().ok()?;
         let prev_close: f64 = parts.get(4)?.parse().ok()?;
         let quote_time = parts.get(30).map(|s| s.to_string());
         let change: f64 = parts.get(31)?.parse().unwrap_or(0.0);
@@ -50,6 +51,7 @@ impl TencentProvider {
             symbol: symbol_code.clone(),
             name: if name.is_empty() { None } else { Some(name) },
             price: Some(price),
+            price_text: Some(price_text),
             change: Some(change),
             change_pct: Some(change_pct),
             prev_close: Some(prev_close),
@@ -59,6 +61,34 @@ impl TencentProvider {
             source: "tencent".into(),
             status: QuoteStatus::Fresh,
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn preserves_source_price_precision() {
+        let mut fields = vec![""; 40];
+        fields[1] = "标普500ETF";
+        fields[2] = "SPY";
+        fields[3] = "580.123";
+        fields[4] = "579.900";
+        fields[30] = "20260831100000";
+        fields[31] = "0.223";
+        fields[32] = "0.0385";
+        let line = format!("v_usSPY=\"{}\";", fields.join("~"));
+        let instrument = Instrument {
+            market: Market::US,
+            symbol: "SPY".into(),
+            display_name: None,
+        };
+
+        let quote = TencentProvider::parse_line(&line, &instrument).expect("quote parses");
+
+        assert_eq!(quote.price, Some(580.123));
+        assert_eq!(quote.price_text.as_deref(), Some("580.123"));
     }
 }
 

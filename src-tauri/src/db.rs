@@ -304,6 +304,7 @@ mod tests {
             "symbol": "688256",
             "name": "寒武纪",
             "price": 580.5,
+            "price_text": "580.500",
             "change": 15.2,
             "change_pct": 2.69,
             "prev_close": 565.3,
@@ -319,6 +320,7 @@ mod tests {
         assert_eq!(cached.symbol, "688256");
         assert_eq!(cached.market, Market::SH);
         assert_eq!(cached.price, Some(580.5));
+        assert_eq!(cached.price_text.as_deref(), Some("580.500"));
         assert_eq!(cached.change_pct, Some(2.69));
         assert_eq!(cached.source, "tencent");
 
@@ -327,6 +329,7 @@ mod tests {
         let db2 = Db::open(path.clone()).expect("reopen");
         let again = db2.quote_cache_get("SH", "688256").unwrap().expect("persisted");
         assert_eq!(again.price, Some(580.5));
+        assert_eq!(again.price_text.as_deref(), Some("580.500"));
 
         let _ = std::fs::remove_file(&path);
     }

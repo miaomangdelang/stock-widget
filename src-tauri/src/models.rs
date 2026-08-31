@@ -60,6 +60,9 @@ pub struct Quote {
     pub symbol: String,
     pub name: Option<String>,
     pub price: Option<f64>,
+    /// 行情源返回的原始价格文本，用于保留源数据的小数精度。
+    #[serde(default)]
+    pub price_text: Option<String>,
     pub change: Option<f64>,
     pub change_pct: Option<f64>,
     pub prev_close: Option<f64>,
@@ -77,6 +80,7 @@ impl Quote {
             symbol: inst.symbol.clone(),
             name: inst.display_name.clone(),
             price: None,
+            price_text: None,
             change: None,
             change_pct: None,
             prev_close: None,

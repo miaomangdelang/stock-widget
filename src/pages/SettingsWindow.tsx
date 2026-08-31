@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useState } from "react";
-import { api } from "../api";
+import { api, formatQuotePrice, Quote } from "../api";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 
 const MARKETS = [
@@ -22,7 +22,7 @@ export default function SettingsWindow() {
   const [saving, setSaving] = useState<boolean>(false);
   const [message, setMessage] = useState<string | null>(null);
   const [testingId, setTestingId] = useState<number | null>(null);
-  const [testResults, setTestResults] = useState<Record<number, any>>({});
+  const [testResults, setTestResults] = useState<Record<number, Quote>>({});
 
   const reload = async () => {
     const list = await api.watchList();
@@ -118,7 +118,7 @@ export default function SettingsWindow() {
       const found = all.find((q) => q.market === it.market && q.symbol === it.symbol);
       if (found) {
         setTestResults((prev) => Object.assign({}, prev, { [it.id]: found }));
-        showMsg(it.market + ":" + it.symbol + " → " + found.status + " | " + (found.name || "—") + " | " + (found.price || "—") + " | " + (found.change_pct || "—") + "%");
+        showMsg(it.market + ":" + it.symbol + " → " + found.status + " | " + (found.name || "—") + " | " + formatQuotePrice(found, "—") + " | " + (found.change_pct || "—") + "%");
       } else {
         showMsg("未返回数据，可能代码格式不支持");
       }
@@ -213,7 +213,7 @@ export default function SettingsWindow() {
                       <td colSpan={4} className="test-result">
                        <span className={"status-tag status-" + tr.status}>{tr.status}</span>
                         {" 名称 "}{tr.name || "—"}
-                        {" · 现价 "}{tr.price != null ? tr.price.toFixed(2) : "—"}
+                        {" · 现价 "}{formatQuotePrice(tr, "—")}
                         {" · 涨跌 "}{tr.change != null ? (tr.change >= 0 ? "+" : "") + tr.change.toFixed(2) : "—"}
                         {" · 涨跌幅 "}{tr.change_pct != null ? (tr.change_pct >= 0 ? "+" : "") + tr.change_pct.toFixed(2) + "%" : "—"}
                         {" · 时间 "}{tr.quote_time || "—"}
